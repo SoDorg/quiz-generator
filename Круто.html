@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Генератор тестов</title>
+    <style>
+        /* --- Базовые стили и сброс --- */
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg: #f3f4f6;
+            --card-bg: #ffffff;
+            --text: #1f2937;
+            --text-light: #6b7280;
+            --success: #10b981;
+            --success-bg: #ecfdf5;
+            --error: #ef4444;
+            --error-bg: #fef2f2;
+            --border: #e5e7eb;
+            --radius: 12px;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* --- Шапка теста --- */
+        .quiz-header {
+            text-align: center;
+            margin-bottom: 30px;
+            animation: fadeInDown 0.5s ease-out;
+        }
+
+        .quiz-header h1 {
+            font-size: 2.2rem;
+            color: var(--text);
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        /* Прогресс-бар */
+        .progress-container {
+            width: 100%;
+            background-color: var(--border);
+            border-radius: 999px;
+            height: 8px;
+            margin-top: 15px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: var(--primary);
+            width: 0%;
+            border-radius: 999px;
+            transition: width 0.3s ease;
+        }
+
+        /* --- Карточка вопроса --- */
+        .question-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            transition: transform 0.2s, box-shadow 0.2s;
+            animation: fadeInUp 0.5s ease-out backwards;
+        }
+
+        .question-card:hover {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .question-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--text);
+            display: flex;
+            gap: 10px;
+        }
+
+        .question-number {
+            color: var(--primary);
+            font-weight: 700;
+            min-width: 25px;
+        }
+
+        /* --- Варианты ответов --- */
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 14px 18px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 1rem;
+        }
+
+        .option-label:hover {
+            border-color: var(--primary);
+            background-color: #f8fafc;
+        }
+
+        /* Скрываем стандартные инпуты */
+        .option-label input {
+            display: none;
+        }
+
+        /* Кастомный индикатор выбора */
+        .custom-radio, .custom-checkbox {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #cbd5e1;
+            border-radius: 50%;
+            margin-right: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.2s;
+        }
+
+        .custom-checkbox {
+            border-radius: 4px;
+        }
+
+        /* Активное состояние */
+        .option-label input:checked + .custom-radio,
+        .option-label input:checked + .custom-checkbox {
+            border-color: var(--primary);
+            background-color: var(--primary);
+        }
+
+        .option-label input:checked + .custom-radio::after {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: white;
+            border-radius: 50%;
+        }
+
+        .option-label input:checked + .custom-checkbox::after {
+            content: '✔';
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .option-label input:checked ~ .option-text {
+            font-weight: 500;
+            color: var(--primary);
+        }
+
+        /* --- Текстовое поле --- */
+        .text-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: border-color 0.2s;
+        }
+
+        .text-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        /* --- Кнопка проверки --- */
+        .btn-submit {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            margin-top: 10px;
+            box-shadow: 0 4px 6px rgba(79, 70, 229, 0.3);
+        }
+
+        .btn-submit:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-submit:active {
+            transform: scale(0.98);
+        }
+
+        /* --- Результаты и подсветка --- */
+        .result-box {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: var(--radius);
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            animation: fadeIn 0.5s ease-out;
+            display: none;
+        }
+
+        .result-box.show {
+            display: block;
+        }
+
+        .result-box.correct {
+            background-color: var(--success-bg);
+            color: var(--success);
+            border: 1px solid var(--success);
+        }
+
+        .result-box.incorrect {
+            background-color: var(--error-bg);
+            color: var(--error);
+            border: 1px solid var(--error);
+        }
+
+        /* Подсветка правильных/неправильных ответов после проверки */
+        .option-label.is-correct {
+            border-color: var(--success);
+            background-color: var(--success-bg);
+        }
+        .option-label.is-correct .custom-radio,
+        .option-label.is-correct .custom-checkbox {
+            border-color: var(--success);
+            background-color: var(--success);
+        }
+        
+        .option-label.is-wrong {
+            border-color: var(--error);
+            background-color: var(--error-bg);
+        }
+        .option-label.is-wrong .custom-radio,
+        .option-label.is-wrong .custom-checkbox {
+            border-color: var(--error);
+            background-color: var(--error);
+        }
+
+        .text-input.is-correct {
+            border-color: var(--success);
+            background-color: var(--success-bg);
+        }
+        .text-input.is-wrong {
+            border-color: var(--error);
+            background-color: var(--error-bg);
+        }
+
+        /* --- Анимации --- */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Задержка анимации для карточек */
+        .question-card:nth-child(1) { animation-delay: 0.1s; }
+        .question-card:nth-child(2) { animation-delay: 0.2s; }
+        .question-card:nth-child(3) { animation-delay: 0.3s; }
+        .question-card:nth-child(4) { animation-delay: 0.4s; }
+        .question-card:nth-child(5) { animation-delay: 0.5s; }
+
+        /* --- Адаптивность --- */
+        @media (max-width: 600px) {
+            body { padding: 10px; }
+            .quiz-header h1 { font-size: 1.8rem; }
+            .question-card { padding: 20px 15px; }
+            .option-label { padding: 12px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Шапка -->
+        <div class="quiz-header">
+            <h1 id="quiz-title">Загрузка...</h1>
+            <div class="progress-container">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+        </div>
+
+        <!-- Контейнер для вопросов -->
+        <div id="quiz-container"></div>
+
+        <!-- Контейнер для результата -->
+        <div id="result-container"></div>
+    </div>
+
+    <script>
+        // Исходные данные DSL (ваш новый тест)
+        const sourceText = `
+Title Мой тест
+H1 Проверка знаний
+
+? Дота или Кс? r
+- Дота
+- Кс
+- Майнкрафт +
+
+? Какой мохито вкусный? c
+- Клубничный +
+- Оригинальный +
+- С черникой
+
+? Лучшая соц. сеть? t
+_ MAX
+        `;
+
+        class Question {
+            constructor(text, type) {
+                this.text = text;
+                this.type = type; // 'r' - radio, 'c' - checkbox, 't' - text
+                this.options = [];
+                this.correctText = "";
+                this.correctIndices = [];
+            }
+
+            addOption(text, isCorrect) {
+                this.options.push(text);
+                if (isCorrect) {
+                    this.correctIndices.push(this.options.length - 1);
+                }
+            }
+        }
+
+        class QuizGenerator {
+            constructor(text) {
+                this.lines = text.trim().split('\n');
+                this.metadata = { title: 'Test', h1: 'Test', style: '' };
+                this.questions = [];
+                this.parse();
+            }
+
+            parse() {
+                let currentQuestion = null;
+                let currentOptions = [];
+                
+                for (let line of this.lines) {
+                    line = line.trim();
+                    if (!line) continue;
+
+                    if (line.startsWith('Title ')) {
+                        this.metadata.title = line.replace('Title ', '');
+                    } else if (line.startsWith('H1 ')) {
+                        this.metadata.h1 = line.replace('H1 ', '');
+                    } else if (line.startsWith('Style ')) {
+                        this.metadata.style = line.replace('Style ', '');
+                    } 
+                    else if (line.startsWith('? ')) {
+                        if (currentQuestion) {
+                            this.finalizeQuestion(currentQuestion, currentOptions);
+                        }
+                        
+                        const parts = line.split(' ');
+                        const type = parts.pop();
+                        const questionText = parts.join(' ').substring(2);
+                        
+                        currentQuestion = new Question(questionText, type);
+                        currentOptions = [];
+                    } 
+                    else if (line.startsWith('- ') && currentQuestion) {
+                        let optionText = line.substring(2);
+                        let isCorrect = false;
+                        
+                        if (optionText.endsWith(' +')) {
+                            isCorrect = true;
+                            optionText = optionText.slice(0, -2);
+                        }
+                        if (optionText.endsWith(' e') || optionText === 'e') {
+                             optionText = optionText.replace(/ e$/, '');
+                        }
+                        
+                        currentOptions.push({ text: optionText, isCorrect });
+                    }
+                    else if (line.startsWith('_ ') && currentQuestion && currentQuestion.type === 't') {
+                        currentQuestion.correctText = line.substring(2);
+                    }
+                }
+                
+                if (currentQuestion) {
+                    this.finalizeQuestion(currentQuestion, currentOptions);
+                }
+            }
+
+            finalizeQuestion(q, options) {
+                if (q.type === 'r' || q.type === 'c') {
+                    options.forEach(opt => q.addOption(opt.text, opt.isCorrect));
+                }
+                this.questions.push(q);
+            }
+
+            render(containerId) {
+                const container = document.getElementById(containerId);
+                document.title = this.metadata.title;
+                
+                // Устанавливаем заголовок H1
+                document.getElementById('quiz-title').textContent = this.metadata.h1;
+
+                // Применяем стили из DSL к body (если нужно), но лучше к контейнеру
+                if (this.metadata.style) {
+                    container.setAttribute('style', this.metadata.style);
+                }
+
+                let html = `<form id="quiz-form">`;
+
+                this.questions.forEach((q, qIndex) => {
+                    html += `<div class="question-card" data-qindex="${qIndex}">`;
+                    html += `<div class="question-title">
+                                <span class="question-number">${qIndex + 1}.</span>
+                                <span>${q.text}</span>
+                             </div>`;
+
+                    if (q.type === 'r') {
+                        html += `<div class="options-list">`;
+                        q.options.forEach((opt, oIndex) => {
+                            html += `
+                                <label class="option-label">
+                                    <input type="radio" name="q${qIndex}" value="${oIndex}">
+                                    <span class="custom-radio"></span>
+                                    <span class="option-text">${opt}</span>
+                                </label>
+                            `;
+                        });
+                        html += `</div>`;
+                    } else if (q.type === 'c') {
+                        html += `<div class="options-list">`;
+                        q.options.forEach((opt, oIndex) => {
+                            html += `
+                                <label class="option-label">
+                                    <input type="checkbox" name="q${qIndex}" value="${oIndex}">
+                                    <span class="custom-checkbox"></span>
+                                    <span class="option-text">${opt}</span>
+                                </label>
+                            `;
+                        });
+                        html += `</div>`;
+                    } else if (q.type === 't') {
+                        html += `<input type="text" name="q${qIndex}" class="text-input" placeholder="Введите ваш ответ...">`;
+                    }
+
+                    html += `</div>`;
+                });
+
+                html += `<button type="button" class="btn-submit" onclick="checkQuiz()">Проверить ответы</button>`;
+                html += `</form>`;
+
+                container.innerHTML = html;
+                
+                // Инициализация прогресс-бара
+                this.updateProgress();
+                form.addEventListener('change', () => this.updateProgress());
+            }
+
+            updateProgress() {
+                const form = document.getElementById('quiz-form');
+                if (!form) return;
+                
+                let answered = 0;
+                this.questions.forEach((q, qIndex) => {
+                    if (q.type === 'r' || q.type === 'c') {
+                        const checked = form.querySelector(`input[name="q${qIndex}"]:checked`);
+                        if (checked) answered++;
+                    } else if (q.type === 't') {
+                        const input = form.querySelector(`input[name="q${qIndex}"]`);
+                        if (input && input.value.trim() !== '') answered++;
+                    }
+                });
+
+                const percent = (answered / this.questions.length) * 100;
+                document.getElementById('progress-bar').style.width = `${percent}%`;
+            }
+        }
+
+        // Инициализация
+        const quiz = new QuizGenerator(sourceText);
+        quiz.render('quiz-container');
+
+        // Глобальная функция проверки
+        function checkQuiz() {
+            const form = document.getElementById('quiz-form');
+            let score = 0;
+            let total = quiz.questions.length;
+            const resultContainer = document.getElementById('result-container');
+
+            // Сброс предыдущих стилей
+            document.querySelectorAll('.option-label').forEach(el => {
+                el.classList.remove('is-correct', 'is-wrong');
+            });
+            document.querySelectorAll('.text-input').forEach(el => {
+                el.classList.remove('is-correct', 'is-wrong');
+            });
+
+            quiz.questions.forEach((q, qIndex) => {
+                const card = document.querySelector(`.question-card[data-qindex="${qIndex}"]`);
+                let isCorrect = false;
+
+                if (q.type === 'r') {
+                    const selected = form.querySelector(`input[name="q${qIndex}"]:checked`);
+                    const labels = card.querySelectorAll('.option-label');
+                    
+                    if (selected) {
+                        const val = parseInt(selected.value);
+                        if (q.correctIndices.includes(val)) {
+                            isCorrect = true;
+                        }
+                    }
+                    
+                    // Подсветка
+                    labels.forEach((label, idx) => {
+                        const input = label.querySelector('input');
+                        if (q.correctIndices.includes(idx)) {
+                            label.classList.add('is-correct');
+                        } else if (input.checked) {
+                            label.classList.add('is-wrong');
+                        }
+                    });
+
+                } else if (q.type === 'c') {
+                    const checkboxes = form.querySelectorAll(`input[name="q${qIndex}"]:checked`);
+                    const selectedIndices = Array.from(checkboxes).map(cb => parseInt(cb.value)).sort();
+                    const correctIndices = [...q.correctIndices].sort();
+                    
+                    if (JSON.stringify(selectedIndices) === JSON.stringify(correctIndices)) {
+                        isCorrect = true;
+                    }
+
+                    // Подсветка
+                    const labels = card.querySelectorAll('.option-label');
+                    labels.forEach((label, idx) => {
+                        const input = label.querySelector('input');
+                        if (q.correctIndices.includes(idx)) {
+                            label.classList.add('is-correct');
+                        } else if (input.checked) {
+                            label.classList.add('is-wrong');
+                        }
+                    });
+
+                } else if (q.type === 't') {
+                    const input = form.querySelector(`input[name="q${qIndex}"]`);
+                    const val = input.value.trim();
+                    // Сравнение без учета регистра
+                    if (val.toLowerCase() === q.correctText.toLowerCase()) {
+                        isCorrect = true;
+                        input.classList.add('is-correct');
+                    } else {
+                        input.classList.add('is-wrong');
+                    }
+                }
+
+                if (isCorrect) score++;
+            });
+
+            const isAllCorrect = score === total;
+            const resultClass = isAllCorrect ? 'correct' : 'incorrect';
+            const message = isAllCorrect 
+                ? '🎉 Отлично! Все ответы верны.' 
+                : `Вы ответили правильно на ${score} из ${total} вопросов.`;
+
+            resultContainer.innerHTML = `
+                <div class="result-box show ${resultClass}">
+                    ${message}
+                </div>
+            `;
+            
+            // Прокрутка к результату
+            resultContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+    </script>
+</body>
+</html>
