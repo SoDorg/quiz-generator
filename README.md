@@ -24,7 +24,7 @@ The input text follows these strict rules:
 
 ## Input Example
 
-Here is an example of the DSL input text used to generate the quiz:
+Here is a example of the DSL input text used to generate the quiz:
 
 ```text
 Title My title
