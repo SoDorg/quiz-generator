@@ -2,7 +2,7 @@
 
 ## Task Description
 
-The goal of this task is to create a module for generating an HTML + JavaScript quiz form based on a specific Domain Specific Language (DSL) text format. 
+The goal of this task is to create a module for generating an HTML + javaScript quiz form based on a specific Domain Specific Language (DSL) text format. 
 
 The module parses a plain text description of a quiz and dynamically renders an interactive web form. The form supports three types of questions: single-choice (radio buttons), multiple-choice (checkboxes), and text input.
 
