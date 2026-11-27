@@ -18,7 +18,7 @@ The input text follows these strict rules:
     *   `t` — text input.
 *   `- <option text> +` — Defines an answer option. The `+` sign at the end marks the correct answer.
 *   `_ <correct text>` — Defines the correct answer for a text input question (`t`).
-*   `e` — Marks the end of an options block (optional).
+*   `e` — Marks the end of an options block.
 
 ---
 
