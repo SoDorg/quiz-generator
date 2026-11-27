@@ -42,3 +42,6 @@ H1 Super Test
 
 ? Text question t
 _ My answer
+
+![Quiz preview 1](screenshot-1.png)
+![Quiz preview 2](screenshot-2.png)
