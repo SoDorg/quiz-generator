@@ -44,5 +44,36 @@ H1 Super Test
 _ My answer
 
 ```
+## Output Example
+
+The module parses the DSL and generates an interactive HTML form. Below is a simplified structure of the generated HTML for the first question:
+
+```html
+<h1>Super Test</h1>
+<form id="quiz-form">
+    <!-- Question 1: Single Choice (r) -->
+    <div class="question-card">
+        <div class="question-title">1. 2+2=</div>
+        <label><input type="radio" name="q0" value="0"> 4</label>
+        <label><input type="radio" name="q0" value="1"> 5</label>
+        <label><input type="radio" name="q0" value="2"> 6</label>
+    </div>
+
+    <!-- Question 2: Multiple Choice (c) -->
+    <div class="question-card">
+        <div class="question-title">2. Second question</div>
+        <label><input type="checkbox" name="q1" value="0"> A</label>
+        <label><input type="checkbox" name="q1" value="1"> B</label>
+        <label><input type="checkbox" name="q1" value="2"> C</label>
+    </div>
+
+    <!-- Question 3: Text Input (t) -->
+    <div class="question-card">
+        <div class="question-title">3. Text question</div>
+        <input type="text" name="q2" placeholder="Enter your answer...">
+    </div>
+
+    <button type="button" class="btn-submit" onclick="checkQuiz()">Проверить ответы</button>
+</form>
 ![Quiz preview 1](screenshot-1.png)
 ![Quiz preview 2](screenshot-2.png)
