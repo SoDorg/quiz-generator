@@ -75,5 +75,6 @@ The module parses the DSL and generates an interactive HTML form. Below is a sim
 
     <button type="button" class="btn-submit" onclick="checkQuiz()">Проверить ответы</button>
 </form>
+```
 ![Quiz preview 1](screenshot-1.png)
 ![Quiz preview 2](screenshot-2.png)
